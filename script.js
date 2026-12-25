@@ -14,7 +14,6 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Tabela xterm-256color (0..255) para portar as paletas do bouqet.py
   const XTERM_256 = (() => {
     const basic = [
       [0,0,0],[128,0,0],[0,128,0],[128,128,0],[0,0,128],[128,0,128],[0,128,128],[192,192,192],
@@ -23,11 +22,7 @@
     const steps = [0, 95, 135, 175, 215, 255];
     const table = basic.slice();
     for (let i = 0; i < 216; i++) {
-      table.push([
-        steps[Math.floor(i / 36) % 6],
-        steps[Math.floor(i / 6) % 6],
-        steps[i % 6]
-      ]);
+      table.push([steps[Math.floor(i / 36) % 6], steps[Math.floor(i / 6) % 6], steps[i % 6]]);
     }
     for (let i = 0; i < 24; i++) {
       const v = 8 + i * 10;
@@ -41,7 +36,7 @@
     return `rgb(${c[0]},${c[1]},${c[2]})`;
   };
 
-  // Paletas exactas do bouqet.py
+  // Paletas do bouqet.py
   const DAISY_WHITE = [244, 248, 251, 254, 255, 231];
   const ASTER = [54, 97, 103, 140, 183, 189];
   const ROSE_RED = [52, 88, 125, 161, 197, 204, 211];
@@ -88,8 +83,8 @@
   const PIVOT_Y = 0.22;
   const TOP_Y = 1.06;
   const INV_2PI = 1.0 / (2.0 * Math.PI);
-  const AMBIENT = 0.34;
-  const CAM_DIST = 4.0;
+  const AMBIENT = 0.36;
+  const CAM_DIST = 3.55; // perspectiva mais presente
   const TILT_BASE = 0.30;
 
   const _L = [-0.45, 0.6, 0.66];
@@ -203,39 +198,40 @@
 
   function buildScene(density) {
     const rnd = makeRng(21);
-    const K = Math.max(0.6, Math.min(1.6, density));
+    const K = Math.max(0.75, Math.min(1.6, density));
     const n1 = (n) => Math.max(3, Math.floor(n * K));
     const pts = [];
     const P = (x, y, z, n, pal, tone = 0, two = true, ov = null, zb = 0) => {
       pts.push([x, y, z, n[0], n[1], n[2], pal, tone, two, ov, zb]);
     };
 
+    // 27 flores + 3 hortênsias (como no README do bouqet.py)
     const wish = [];
     for (const pal of [ROSE_RED, ROSE_BLUSH, ROSE_PEACH, ROSE_LAV, ROSE_CORAL, ROSE_BLUSH, ROSE_RED, ROSE_PEACH]) {
-      wish.push([ROSE, pal, 0.175]);
+      wish.push([ROSE, pal, 0.185]);
     }
-    wish.push([SUN, SUN_PETAL, 0.21], [SUN, SUN_PETAL, 0.20]);
-    for (const pal of [LILY_PINK, LILY_WHITE, LILY_PINK]) wish.push([LILY, pal, 0.185]);
-    for (let i = 0; i < 5; i++) wish.push([SAKURA, SAKURA_PAL, 0.135]);
-    for (let i = 0; i < 4; i++) wish.push([DAISY, DAISY_WHITE, 0.125]);
-    wish.push([DAISY, ASTER, 0.125]);
-    for (const pal of [TULIP_RED, TULIP_PINK, TULIP_YELLOW, TULIP_PURPLE]) wish.push([TULIP, pal, 0.13]);
-    for (let i = 0; i < 3; i++) wish.push([HYDRA, BLUE, 0.11]);
+    wish.push([SUN, SUN_PETAL, 0.22], [SUN, SUN_PETAL, 0.21]);
+    for (const pal of [LILY_PINK, LILY_WHITE, LILY_PINK]) wish.push([LILY, pal, 0.195]);
+    for (let i = 0; i < 5; i++) wish.push([SAKURA, SAKURA_PAL, 0.145]);
+    for (let i = 0; i < 4; i++) wish.push([DAISY, DAISY_WHITE, 0.135]);
+    wish.push([DAISY, ASTER, 0.135]);
+    for (const pal of [TULIP_RED, TULIP_PINK, TULIP_YELLOW, TULIP_PURPLE]) wish.push([TULIP, pal, 0.14]);
+    for (let i = 0; i < 3; i++) wish.push([HYDRA, BLUE, 0.12]);
 
     const placed = [], slots = [];
     const shi = Math.sin((86 * Math.PI) / 180);
     const order = wish.map((_, i) => i).sort((a, b) => wish[b][2] - wish[a][2]);
     for (const idx of order) {
       const [kind, pal, R] = wish[idx];
-      const slo = Math.sin(((kind === TULIP ? 40 : 12) * Math.PI) / 180);
-      let factor = 0.82, pos = CEN, d = [0, 1, 0];
-      for (let attempt = 0; attempt < 480; attempt++) {
-        if (attempt && attempt % 80 === 0) factor *= 0.92;
+      const slo = Math.sin(((kind === TULIP ? 38 : 10) * Math.PI) / 180);
+      let factor = 0.80, pos = CEN, d = [0, 1, 0];
+      for (let attempt = 0; attempt < 520; attempt++) {
+        if (attempt && attempt % 85 === 0) factor *= 0.92;
         const s = rnd.uniform(slo, shi);
         const c = Math.sqrt(Math.max(0, 1 - s * s));
         const az = rnd.uniform(0, 2 * Math.PI);
         d = [c * Math.cos(az), s, c * Math.sin(az)];
-        pos = add(CEN, d, DOME * RADIAL[kind] * rnd.uniform(0.97, 1.04));
+        pos = add(CEN, d, DOME * RADIAL[kind] * rnd.uniform(0.97, 1.05));
         if (placed.every(([q, Rq]) => dist(pos, q) >= factor * (R + Rq))) break;
       }
       placed.push([pos, R]);
@@ -267,10 +263,10 @@
         }
       }
       if (kind === HYDRA) {
-        for (let i = 0; i < n1(70); i++) {
+        for (let i = 0; i < n1(85); i++) {
           const v = norm([rnd.gauss(), rnd.gauss(), rnd.gauss()]);
-          const q = add(pos, v, R * rnd.uniform(0.78, 1.0));
-          P(q[0], q[1], q[2], v, BLUE, rnd.uniform(-0.1, 0.12), false, rnd.choice(['*', 'o', '+', '*']));
+          const q = add(pos, v, R * rnd.uniform(0.76, 1.02));
+          P(q[0], q[1], q[2], v, BLUE, rnd.uniform(-0.1, 0.14), false, rnd.choice(['*', 'o', '+', '@']));
         }
         return;
       }
@@ -280,7 +276,7 @@
       flowers.push({
         kind, pos, axis, u, v, pal, R,
         seed: rnd.uniform(0, 6.28),
-        delay: 0.45 + rank * 0.085 + rnd.uniform(0, 0.12),
+        delay: 0.35 + rank * 0.065 + rnd.uniform(0, 0.10),
         cr: spec[0], base: spec[1], slope: spec[2], cup: spec[3], cpal: spec[5],
         reach: tables.reach, tone: tables.tone
       });
@@ -298,13 +294,14 @@
       }
     };
 
-    for (let i = 0; i < 10; i++) {
-      const az = ((i + rnd.uniform(0, 0.8)) / 10) * 2 * Math.PI;
+    // Eucalipto
+    for (let i = 0; i < 12; i++) {
+      const az = ((i + rnd.uniform(0, 0.8)) / 12) * 2 * Math.PI;
       const c = Math.cos(az), s = Math.sin(az);
       const d = norm([c, rnd.uniform(0.15, 0.7), s]);
       const side = [-s, 0, c];
       const base = [0.30 * c, 0.27, 0.30 * s];
-      const Ls = rnd.uniform(0.42, 0.58), droop = rnd.uniform(0.10, 0.22);
+      const Ls = rnd.uniform(0.44, 0.62), droop = rnd.uniform(0.10, 0.22);
       const sp = (u) => [base[0] + d[0] * Ls * u, base[1] + d[1] * Ls * u - droop * u * u, base[2] + d[2] * Ls * u];
       const nst = n1(12);
       for (let j = 0; j < nst; j++) {
@@ -319,19 +316,20 @@
           const e = norm([tang[0] + side[0] * sgn * 0.9, tang[1], tang[2] + side[2] * sgn * 0.9]);
           let f = norm(cross(e, [0, 1, 0]));
           if (!f[0] && !f[1] && !f[2]) f = basis(e)[0];
-          leaf(add(p, e, 0.03), e, f, 0.062 - (0.012 * k) / 5, 0.034, rnd.uniform(-0.08, 0.08));
+          leaf(add(p, e, 0.03), e, f, 0.066 - (0.012 * k) / 5, 0.036, rnd.uniform(-0.08, 0.08));
         }
       }
     }
 
-    for (let i = 0; i < 8; i++) {
-      const a = ((i + 0.5) / 8) * 2 * Math.PI + rnd.uniform(-0.1, 0.1);
+    // Folhas grandes
+    for (let i = 0; i < 10; i++) {
+      const a = ((i + 0.5) / 10) * 2 * Math.PI + rnd.uniform(-0.1, 0.1);
       const c = Math.cos(a), s = Math.sin(a);
       const base = [0.30 * c, 0.27, 0.30 * s];
       const d = norm([c, 0.30 + rnd.uniform(-0.1, 0.15), s]);
       const side = [-s, 0, c];
       const n = norm(cross(side, d));
-      const Ll = rnd.uniform(0.30, 0.40), W = 0.075;
+      const Ll = rnd.uniform(0.32, 0.44), W = 0.082;
       const nu = n1(24), nv = n1(9) | 1;
       for (let ti = 0; ti < nu; ti++) {
         const t = ti / Math.max(1, nu - 1);
@@ -349,12 +347,13 @@
       }
     }
 
-    for (let i = 0; i < 7; i++) {
-      const az = (i / 7) * 2 * Math.PI + rnd.uniform(-0.3, 0.3);
-      const el = (rnd.uniform(48, 80) * Math.PI) / 180;
+    // Lavanda
+    for (let i = 0; i < 8; i++) {
+      const az = (i / 8) * 2 * Math.PI + rnd.uniform(-0.3, 0.3);
+      const el = (rnd.uniform(46, 80) * Math.PI) / 180;
       const d = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
       const [bu, bv] = basis(d);
-      const rEnd = rnd.uniform(0.95, 1.07);
+      const rEnd = rnd.uniform(0.95, 1.08);
       const nStem = n1(14);
       for (let j = 0; j < nStem; j++) {
         const q = add(CEN, d, 0.45 + ((rEnd * 0.78 - 0.45) * j) / Math.max(1, nStem - 1));
@@ -365,28 +364,29 @@
         const rr = rEnd * 0.76 + ((rEnd - rEnd * 0.76) * j) / Math.max(1, nb - 1);
         for (let k = 0; k < 3; k++) {
           const angK = (k / 3) * 2 * Math.PI + j * 1.7;
-          const off = 0.013 * (1 - (0.5 * j) / nb);
+          const off = 0.014 * (1 - (0.5 * j) / nb);
           const q = add(add(add(CEN, d, rr), bu, off * Math.cos(angK)), bv, off * Math.sin(angK));
           P(q[0], q[1], q[2], d, LAVENDER, rnd.uniform(-0.1, 0.12), false, k ? ';' : ':', 0.01);
         }
       }
     }
 
+    // Cone de papel + corações impressos
     const twoPi = 2 * Math.PI;
-    const rings = n1(52);
+    const rings = n1(56);
     for (let i = 0; i < rings; i++) {
       const t = i / Math.max(1, rings - 1);
       const r = R0 + (R1 - R0) * t;
-      const cnt = Math.max(10, Math.floor(170 * r * K));
+      const cnt = Math.max(12, Math.floor(185 * r * K));
       for (let j = 0; j < cnt; j++) {
         const ph = ((j + rnd.random() * 0.9) / cnt) * twoPi;
         const c = Math.cos(ph), s = Math.sin(ph);
         const cuff = t > 0.9;
-        let rr = r * (1 + 0.05 * (0.3 + 0.7 * t) * Math.sin(7 * ph + 1.3 * t));
-        if (cuff) rr *= 1 + (0.08 * (t - 0.9)) / 0.1;
+        let rr = r * (1 + 0.055 * (0.3 + 0.7 * t) * Math.sin(7 * ph + 1.3 * t));
+        if (cuff) rr *= 1 + (0.09 * (t - 0.9)) / 0.1;
         const y = Y0 + (Y1 - Y0) * t + 0.045 * (Math.abs(Math.sin(5 * ph + 0.3)) - 0.55) * Math.pow(t, 4);
         const d = ((((ph - (0.7 + 2.1 * t) + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
-        let tone = 0.30 + 0.17 * Math.cos(7 * ph + 1.3 * t) - 0.14 * (1 - t);
+        let tone = 0.32 + 0.18 * Math.cos(7 * ph + 1.3 * t) - 0.14 * (1 - t);
         let pal = PAPER_PINK;
         if (cuff) { pal = PAPER_CREAM; tone += 0.10; }
         else if (Math.abs(d) < 0.55) { pal = PAPER_LAV; if (Math.abs(Math.abs(d) - 0.55) < 0.05) tone += 0.30; }
@@ -397,17 +397,18 @@
     for (let k = 0; k < 7; k++) {
       const t = 0.14 + 0.11 * k;
       const r = R0 + (R1 - R0) * t;
-      const cnt = Math.max(5, Math.floor(r * 17 * K));
+      const cnt = Math.max(5, Math.floor(r * 19 * K));
       for (let j = 0; j < cnt; j++) {
         const ph = ((j + 0.5 * (k % 2)) / cnt) * twoPi;
         const d = ((((ph - (0.7 + 2.1 * t) + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
         if (Math.abs(d) < 0.68) continue;
         const c = Math.cos(ph), s = Math.sin(ph);
-        const rr = r * (1 + 0.05 * (0.3 + 0.7 * t) * Math.sin(7 * ph + 1.3 * t)) * 1.012;
-        P(rr * c, Y0 + (Y1 - Y0) * t, rr * s, norm([c, -KC, s]), HEART_PRINT, 0.30, false, HEART, 0.03);
+        const rr = r * (1 + 0.05 * (0.3 + 0.7 * t) * Math.sin(7 * ph + 1.3 * t)) * 1.015;
+        P(rr * c, Y0 + (Y1 - Y0) * t, rr * s, norm([c, -KC, s]), HEART_PRINT, 0.32, false, HEART, 0.03);
       }
     }
 
+    // Colar de tissue
     const collar = (ya, yb, ra, rb, nrings, kCnt, pal, crink, rimAmp, phase) => {
       const nr = n1(nrings);
       const slope = (rb - ra) / (yb - ya);
@@ -420,14 +421,15 @@
           const c = Math.cos(ph), s = Math.sin(ph);
           const rr = r * (1 + crink * t * (Math.sin(9 * ph + 3 * t + phase) + 0.5 * Math.sin(23 * ph + phase)));
           const y = ya + (yb - ya) * t + rimAmp * Math.pow(t, 3) * (Math.abs(Math.sin(6.5 * ph + phase)) - 0.5);
-          const tone = 0.18 + 0.22 * Math.cos(9 * ph + 3 * t + phase) + 0.10 * Math.sin(23 * ph) - 0.10 * (1 - t);
+          const tone = 0.20 + 0.22 * Math.cos(9 * ph + 3 * t + phase) + 0.10 * Math.sin(23 * ph) - 0.10 * (1 - t);
           P(rr * c, y, rr * s, norm([c, -slope * 0.8, s]), pal, tone);
         }
       }
     };
-    collar(0.24, 0.45, 0.34, 0.66, 18, 120, TISSUE, 0.07, 0.07, 0.4);
-    collar(0.24, 0.56, 0.32, 0.50, 14, 100, TISSUE_LAV, 0.06, 0.06, 2.0);
+    collar(0.24, 0.46, 0.34, 0.70, 20, 130, TISSUE, 0.075, 0.075, 0.4);
+    collar(0.24, 0.58, 0.32, 0.54, 16, 110, TISSUE_LAV, 0.065, 0.065, 2.0);
 
+    // Fita + laço
     const br = coneR(BY) + 0.012;
     const nb = n1(110);
     for (let j = 0; j < nb; j++) {
@@ -435,7 +437,7 @@
       const c = Math.cos(ph), s = Math.sin(ph);
       for (const dy of [-0.016, -0.005, 0.005, 0.016]) {
         const rr = br + KC * dy;
-        P(rr * c, BY + dy, rr * s, [c, -0.1, s], RIBBON, 0.28 + 0.12 * Math.sin(3 * ph) + (dy === 0.005 ? 0.12 : 0));
+        P(rr * c, BY + dy, rr * s, [c, -0.1, s], RIBBON, 0.30 + 0.12 * Math.sin(3 * ph) + (dy === 0.005 ? 0.12 : 0));
       }
     }
 
@@ -446,7 +448,7 @@
       k0y + xx * e1[1] + yy * e2[1] + nB[1] * h,
       k0z + xx * e1[2] + yy * e2[2] + nB[2] * h
     ];
-    const L = 0.20, W = 0.075, nu = n1(24), nv = n1(9);
+    const L = 0.21, W = 0.08, nu = n1(24), nv = n1(9);
     for (const side of [-1, 1]) {
       const alpha = 0.42, dx2 = side * Math.cos(alpha), dy2 = Math.sin(alpha);
       const px = -dy2, py = dx2;
@@ -456,22 +458,23 @@
         for (let iv = 0; iv < nv; iv++) {
           const v = (iv / Math.max(1, nv - 1)) * 2 - 1;
           const p = bow(dx2 * L * u + px * wv * v, dy2 * L * u + py * wv * v, 0.010);
-          const tone = 0.26 - 0.34 * (1 - Math.abs(v)) * Math.sin(Math.PI * u) + (Math.abs(v) > 0.8 ? 0.10 : 0);
+          const tone = 0.28 - 0.34 * (1 - Math.abs(v)) * Math.sin(Math.PI * u) + (Math.abs(v) > 0.8 ? 0.10 : 0);
           P(p[0], p[1], p[2], nB, RIBBON, tone, true, null, 0.01);
         }
       }
     }
     for (let i = 0; i < 6; i++) {
       for (let j = 0; j < 6; j++) {
-        const p = bow((i / 5 * 2 - 1) * 0.030, (j / 5 * 2 - 1) * 0.026, 0.020);
-        P(p[0], p[1], p[2], nB, RIBBON, 0.40 - (0.08 * j) / 5, true, null, 0.02);
+        const p = bow((i / 5 * 2 - 1) * 0.032, (j / 5 * 2 - 1) * 0.028, 0.020);
+        P(p[0], p[1], p[2], nB, RIBBON, 0.42 - (0.08 * j) / 5, true, null, 0.02);
       }
     }
 
+    // Cabos cortados
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * twoPi + rnd.uniform(-0.2, 0.2);
       const ca_ = Math.cos(a), sa_ = Math.sin(a);
-      const spread = rnd.uniform(0.02, 0.07), ey = -0.56 - rnd.uniform(0, 0.03);
+      const spread = rnd.uniform(0.02, 0.075), ey = -0.56 - rnd.uniform(0, 0.03);
       const ns = n1(26);
       for (let j = 0; j < ns; j++) {
         const t = j / Math.max(1, ns - 1);
@@ -480,29 +483,23 @@
       }
       P(spread * ca_, ey, spread * sa_, [ca_, -1, sa_], CUT_END, 0.2, true, 'o', 0.01);
     }
-    for (const yy of [-0.43, -0.445]) {
-      for (let j = 0; j < 24; j++) {
-        const ph = (j / 24) * twoPi;
-        P(0.055 * Math.cos(ph), yy, 0.055 * Math.sin(ph), [Math.cos(ph), 0, Math.sin(ph)], TWINE, 0.25, true, null, 0.02);
-      }
-    }
 
     const babies = [];
-    for (let i = 0; i < n1(130); i++) {
-      const a = rnd.random() * twoPi, el = rnd.uniform(0.15, 1.45), rr = rnd.uniform(0.62, 0.88);
+    for (let i = 0; i < n1(150); i++) {
+      const a = rnd.random() * twoPi, el = rnd.uniform(0.15, 1.45), rr = rnd.uniform(0.62, 0.90);
       babies.push([rr * Math.cos(a) * Math.cos(el), CEN[1] + rr * Math.sin(el), rr * Math.sin(a) * Math.cos(el), rnd.uniform(0, 6.28)]);
     }
     const sparkles = [];
-    for (let i = 0; i < 40; i++) {
-      const a = rnd.random() * twoPi, rr = rnd.uniform(0.80, 1.05);
+    for (let i = 0; i < 48; i++) {
+      const a = rnd.random() * twoPi, rr = rnd.uniform(0.80, 1.08);
       sparkles.push([rr * Math.cos(a), rnd.uniform(-0.3, 1.0), rr * Math.sin(a), rnd.uniform(0, 6.28), rnd.uniform(1.5, 4.0)]);
     }
     const flies = [];
-    for (let i = 0; i < 12; i++) {
-      flies.push([rnd.uniform(0.85, 1.15), rnd.uniform(-0.2, 0.9), rnd.uniform(0.4, 0.9) * (rnd.random() < 0.5 ? -1 : 1), rnd.uniform(0, 6.28)]);
+    for (let i = 0; i < 14; i++) {
+      flies.push([rnd.uniform(0.85, 1.18), rnd.uniform(-0.2, 0.9), rnd.uniform(0.4, 0.9) * (rnd.random() < 0.5 ? -1 : 1), rnd.uniform(0, 6.28)]);
     }
     const stars = [];
-    for (let i = 0; i < 70; i++) stars.push([rnd.random(), rnd.random(), rnd.uniform(0, 6.28), rnd.uniform(0.6, 2.2)]);
+    for (let i = 0; i < 85; i++) stars.push([rnd.random(), rnd.random(), rnd.uniform(0, 6.28), rnd.uniform(0.6, 2.2)]);
 
     return { pts, flowers, babies, sparkles, flies, stars, K };
   }
@@ -524,28 +521,11 @@
         }
       }
     }
-    const nc = Math.max(14, Math.floor(28 * K));
-    for (let k = 0; k < 4; k++) {
-      const side = k % 2 === 0 ? -1 : 1, ph0 = k * 1.3;
-      for (let i = 0; i < nc; i++) {
-        const u = i / Math.max(1, nc - 1);
-        const sway = 0.03 * Math.sin(t * 1.9 + k) * u;
-        const xo = side * (0.050 + 0.05 * u + 0.012 * k) + 0.016 * Math.sin(u * Math.PI * 7 + ph0) * (0.3 + u) + sway;
-        const y = BY - 0.05 - (0.20 + 0.03 * k) * u;
-        const [x, z, nn] = onCone(xo, y, 0.018 + 0.018 * Math.cos(u * Math.PI * 7 + ph0) * u);
-        out.push([x, y, z, nn[0], nn[1], nn[2], RIBBON, 0.32 + 0.2 * Math.cos(u * 20 + k), true, null, 0.02]);
-      }
-    }
     const th = 0.16 * Math.sin(t * 1.25);
     const ax = Math.sin(th), ay = -Math.cos(th), px = Math.cos(th), py = Math.sin(th);
     const p0x = 0, p0y = BY - 0.02, ls = 0.07;
     const tx = p0x + ax * ls, ty = p0y + ay * ls;
-    for (let k = 0; k < 6; k++) {
-      const u = k / 5;
-      const [x, z, nn] = onCone(p0x + ax * ls * u, p0y + ay * ls * u, 0.040);
-      out.push([x, p0y + ay * ls * u, z, nn[0], nn[1], nn[2], TWINE, 0, true, null, 0.01]);
-    }
-    const hw = 0.050, hh = 0.068, gx = Math.max(5, Math.floor(6 * K)), gy = Math.max(7, Math.floor(8 * K));
+    const hw = 0.052, hh = 0.072, gx = Math.max(5, Math.floor(6 * K)), gy = Math.max(7, Math.floor(8 * K));
     for (let i = 0; i < gx; i++) {
       for (let j = 0; j < gy; j++) {
         const qx = ((i / Math.max(1, gx - 1)) * 2 - 1) * hw;
@@ -572,8 +552,8 @@
   window.addEventListener('resize', resize);
   resize();
 
-  const hearts = Array.from({ length: 14 }, () => [Math.random(), Math.random(), 0.05 + Math.random() * 0.05, Math.random() * 6.28, HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]]);
-  const petals = Array.from({ length: 22 }, () => [Math.random(), Math.random(), 0.07 + Math.random() * 0.06, Math.random() * 6.28, PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]]);
+  const hearts = Array.from({ length: 18 }, () => [Math.random(), Math.random(), 0.045 + Math.random() * 0.05, Math.random() * 6.28, HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)]]);
+  const petals = Array.from({ length: 28 }, () => [Math.random(), Math.random(), 0.065 + Math.random() * 0.06, Math.random() * 6.28, PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)]]);
 
   let ang = 0, spinMul = 1, paused = false, bloomStart = performance.now();
   let scene = null, sceneDensity = null;
@@ -614,15 +594,16 @@
     ctx.fillStyle = '#060409';
     ctx.fillRect(0, 0, cssW, cssH);
 
-    const fontSize = cssW < 380 ? 6.5 : cssW < 560 ? 7.5 : 8.5;
-    const colStep = fontSize * 0.58;
-    const rowStep = fontSize * 1.02;
-    const cols = Math.max(36, Math.floor(cssW / colStep));
-    const rows = Math.max(24, Math.floor(cssH / rowStep));
-    const viewRows = Math.max(12, rows - 1);
-    const scale = Math.max(8, Math.min((viewRows - 2) / 1.80, (cols - 2) / 3.5));
+    // Grade mais densa e escala maior para preencher o terminal
+    const fontSize = cssW < 380 ? 5.8 : cssW < 560 ? 6.6 : 7.4;
+    const colStep = fontSize * 0.56;
+    const rowStep = fontSize * 0.98;
+    const cols = Math.max(44, Math.floor(cssW / colStep));
+    const rows = Math.max(30, Math.floor(cssH / rowStep));
+    const viewRows = Math.max(16, rows - 1);
+    const scale = Math.max(12, Math.min((viewRows - 2) / 1.48, (cols - 2) / 2.65));
 
-    const density = Math.round(Math.max(0.6, Math.min(1.6, scale / 24)) * 4) / 4;
+    const density = Math.round(Math.max(0.8, Math.min(1.6, scale / 22)) * 4) / 4;
     if (!scene || density !== sceneDensity) {
       scene = buildScene(density);
       sceneDensity = density;
@@ -638,7 +619,7 @@
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     const sxs = scale * 2.0;
     const cx = cols / 2;
-    const cy = 1 + (TOP_Y - PIVOT_Y) * scale;
+    const cy = 2 + (TOP_Y - PIVOT_Y) * scale;
 
     const plot = (col, row, z, ch, color) => {
       if (row >= 0 && row < viewRows && col >= 0 && col < cols) {
@@ -654,7 +635,6 @@
       return [Math.floor(cx + xr * f * sxs), Math.floor(cy - yt * f * scale), zt];
     };
 
-    // Estrelas, corações e pétalas
     for (const [sx_, sy_, ph, spd] of scene.stars) {
       const tw = Math.sin(t * spd + ph);
       const col = Math.floor(sx_ * cols), row = Math.floor(sy_ * viewRows);
@@ -698,7 +678,7 @@
 
     // Flores
     for (const fl of scene.flowers) {
-      const g = easeOutBack((t - fl.delay) / 1.1);
+      const g = easeOutBack((t - fl.delay) / 1.0);
       if (g <= 0.02) continue;
       const [x, y, z] = fl.pos;
       const xr = x * ca - z * sa, zr = x * sa + z * ca, yp = y - PIVOT_Y;
@@ -706,7 +686,7 @@
       const f = CAM_DIST / (CAM_DIST - zt);
       const fx = cx + xr * f * sxs, fy = cy - yt * f * scale;
       const R = fl.R * g * (1 + 0.03 * Math.sin(t * 1.6 + fl.seed));
-      const dim = -0.4 * (1 - Math.min(1, Math.max(0, (zt + 0.6) / 1.2)));
+      const dim = -0.35 * (1 - Math.min(1, Math.max(0, (zt + 0.65) / 1.3)));
       const Rx = R * f * sxs, Ry = R * f * scale;
 
       if (fl.kind === TULIP) {
@@ -739,7 +719,7 @@
       const thr = 0.55 * big;
       if (Math.abs(det) < thr) det = det >= 0 ? thr : -thr;
       const inv = 1 / det, ex = Math.hypot(m11, m12), ey = Math.hypot(m21, m22);
-      const back = azt < -0.08, bl = 0.20 * (axr * LX + ayt * LY + azt * LZ), kz = R * fl.cup * azt;
+      const back = azt < -0.08, bl = 0.22 * (axr * LX + ayt * LY + azt * LZ), kz = R * fl.cup * azt;
       const off = (fl.seed + t * 0.3 + (1 - Math.min(g, 1)) * 2.5) * INV_2PI;
 
       for (let row = Math.max(0, Math.floor(fy - ey) - 1); row < Math.min(viewRows, Math.floor(fy + ey) + 2); row++) {
@@ -786,7 +766,6 @@
       }
     }
 
-    // Pontos estáticos + dinâmicos
     const drawPts = (plist) => {
       for (const [x, y, z, nx, ny, nz, pal, tone, two, ov, zb] of plist) {
         const xr = x * ca - z * sa, zr = x * sa + z * ca, yp = y - PIVOT_Y;
@@ -800,7 +779,7 @@
         const nyt = ny * ct - nzr * st, nzt = ny * st + nzr * ct;
         let dot = nxr * LX + nyt * LY + nzt * LZ;
         if (two && dot < 0) dot = -dot * 0.55;
-        const b = Math.min(0.999, Math.max(0, AMBIENT + 0.70 * Math.max(0, dot) + tone));
+        const b = Math.min(0.999, Math.max(0, AMBIENT + 0.72 * Math.max(0, dot) + tone));
         zbuf[idx] = zz;
         chars[idx] = ov || SHADE[Math.floor(b * SHADE.length)];
         colors[idx] = pal[Math.floor(b * pal.length)];
@@ -809,8 +788,7 @@
     drawPts(scene.pts);
     drawPts(dynamicPoints(t, scene.K));
 
-    // Babies, brilhos e vaga-lumes
-    const show = Math.min(1, Math.max(0, (t - 2.5) / 2.0));
+    const show = Math.min(1, Math.max(0, (t - 1.8) / 1.8));
     if (show > 0) {
       for (let i = 0; i < scene.babies.length; i++) {
         if (i / scene.babies.length > show) break;
@@ -837,7 +815,6 @@
       }
     }
 
-    // Desenho no canvas
     ctx.font = `500 ${fontSize}px "Fira Code", monospace`;
     ctx.textBaseline = 'top';
     let lastColor = -1;
