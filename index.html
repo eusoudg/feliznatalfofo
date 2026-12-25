@@ -1,21 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Para você, Layla </title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para você, Layla ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
-  <!-- Canvas de Neve no Fundo -->
-  <canvas id="snow-canvas"></canvas>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <main class="container">
-    <!-- Seção do Buquê ASCII 3D -->
-    <section class="bouquet-section">
+    <section class="bouquet-section" aria-label="Buquê ASCII 3D">
       <div class="terminal-container">
         <div class="terminal-header">
           <span class="dot red"></span>
@@ -23,22 +21,23 @@
           <span class="dot green"></span>
           <span class="terminal-title">bouquet3d.py — Layla_Special_Edition</span>
         </div>
-        <div class="ascii-canvas-wrapper" id="ascii-wrapper">
-          <pre id="ascii-bouquet"></pre>
+
+        <div class="ascii-canvas-wrapper" id="ascii-wrapper" title="Passe o mouse ou toque para pausar">
+          <canvas id="ascii-canvas"></canvas>
         </div>
+
         <div class="terminal-footer">
-          <span class="status">● ROTATING 3D ASCII • Touch / Hover to pause</span>
-          <span class="coords" id="fps-counter">30 FPS</span>
+          <span class="status" id="status-label">● ROTATING 3D ASCII • Touch / Hover to pause</span>
+          <span class="coords" id="fps-counter">INIT</span>
         </div>
       </div>
     </section>
 
-    <!-- Seção do Card de Mensagem -->
     <section class="card">
-      <span class="badge">Feliz Natal </span>
+      <span class="badge">Feliz Natal</span>
       <h1>Para você, Layla</h1>
       <div class="divider"></div>
-      
+
       <p class="message">
         Eu queria fazer algo legal, nem sei se vou realmente conseguir fazer isso mas vamo ver se o curso de informática ta dando efeito msm
       </p>
@@ -47,14 +46,15 @@
       </p>
       <p class="message">
         Enfim, eu só queria te agradecer msm por cada conversa, cada risada e por tornar até os dias mais comuns muito mais bonitos. Admiro demais a presença de Jesus em sua vida, você é referência dmsss.
+      </p>
 
       <div class="signature">
-        Com carinho,<br>
+        Com carinho,<br />
         <span class="name">Diogo</span>
       </div>
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
