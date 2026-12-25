@@ -1,6 +1,6 @@
 :root {
   --bg-dark: #07050a;
-  --bg-radial: #150e1c;
+  --bg-radial: #160e1e;
   --gold: #d4af37;
   --gold-glow: rgba(212, 175, 55, 0.35);
   --rose: #f4b6c2;
@@ -25,7 +25,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 14px;
+  padding: 16px 12px;
 }
 
 #snow-canvas {
@@ -41,25 +41,25 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1160px;
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 28px;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 24px;
   align-items: center;
 }
 
 .terminal-container {
-  background: rgba(9, 7, 13, 0.92);
+  background: rgba(9, 7, 13, 0.95);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
   overflow: hidden;
   width: 100%;
 }
 
 .terminal-header {
-  background: rgba(22, 17, 29, 0.95);
+  background: rgba(22, 17, 29, 0.96);
   padding: 10px 14px;
   display: flex;
   align-items: center;
@@ -86,12 +86,38 @@ body {
   text-overflow: ellipsis;
 }
 
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(14, 10, 20, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ctrl-btn {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.7rem;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.ctrl-btn:hover,
+.ctrl-btn.active {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--gold);
+}
+
 .ascii-canvas-wrapper {
   position: relative;
   width: 100%;
-  height: min(64vh, 560px);
-  min-height: 340px;
-  background: #050408;
+  height: min(68vh, 580px);
+  min-height: 350px;
+  background: #060409;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -103,7 +129,7 @@ body {
 }
 
 .terminal-footer {
-  background: rgba(15, 11, 20, 0.95);
+  background: rgba(15, 11, 20, 0.96);
   padding: 8px 14px;
   display: flex;
   justify-content: space-between;
@@ -123,11 +149,11 @@ body {
 }
 
 .card {
-  background: rgba(15, 11, 20, 0.82);
+  background: rgba(15, 11, 20, 0.84);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-color);
   border-radius: 18px;
-  padding: 38px 34px;
+  padding: 36px 32px;
   box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), inset 0 0 32px var(--rose-soft);
 }
 
@@ -179,18 +205,18 @@ h1 {
   text-shadow: 0 0 12px var(--gold-glow);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .container {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
   }
 
   .ascii-canvas-wrapper {
-    height: 380px;
-    min-height: 320px;
+    height: 410px;
+    min-height: 330px;
   }
 
   .card {
-    padding: 28px 22px;
+    padding: 26px 20px;
   }
 }
