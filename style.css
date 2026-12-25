@@ -1,13 +1,12 @@
 :root {
   --bg-dark: #07050a;
-  --bg-radial: #130d1a;
+  --bg-radial: #150e1c;
   --gold: #d4af37;
-  --gold-glow: rgba(212, 175, 55, 0.4);
+  --gold-glow: rgba(212, 175, 55, 0.35);
   --rose: #f4b6c2;
-  --rose-soft: rgba(244, 182, 194, 0.1);
-  --text-main: #f5f0f2;
-  --text-muted: #bdaeb4;
-  --terminal-bg: rgba(10, 7, 14, 0.85);
+  --rose-soft: rgba(244, 182, 194, 0.08);
+  --text-main: #f3edf0;
+  --text-muted: #b8aab0;
   --border-color: rgba(212, 175, 55, 0.25);
 }
 
@@ -19,7 +18,7 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at center, var(--bg-radial) 0%, var(--bg-dark) 100%);
+  background: radial-gradient(circle at 25% 15%, var(--bg-radial) 0%, var(--bg-dark) 75%);
   color: var(--text-main);
   font-family: 'Montserrat', sans-serif;
   overflow-x: hidden;
@@ -42,32 +41,26 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1120px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 32px;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 28px;
   align-items: center;
 }
 
-/* ====== Terminal do Buquê ASCII 3D ====== */
 .terminal-container {
-  background: var(--terminal-bg);
+  background: rgba(9, 7, 13, 0.92);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  max-width: 540px;
-  margin: 0 auto;
 }
 
 .terminal-header {
-  background: rgba(20, 16, 26, 0.9);
-  padding: 10px 16px;
+  background: rgba(22, 17, 29, 0.95);
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -87,73 +80,55 @@ body {
   font-family: 'Fira Code', monospace;
   font-size: 0.75rem;
   color: var(--text-muted);
-  margin-left: 12px;
-  opacity: 0.8;
+  margin-left: 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ascii-canvas-wrapper {
-  padding: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #060408;
-  height: 480px;
-  user-select: none;
+  position: relative;
+  width: 100%;
+  height: min(64vh, 560px);
+  min-height: 340px;
+  background: #050408;
   cursor: pointer;
-  overflow: hidden;
+  touch-action: manipulation;
 }
 
-#ascii-bouquet {
-  font-family: 'Fira Code', 'Courier New', Courier, monospace;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.5px;
-  white-space: pre;
-  margin: 0;
-  text-align: left;
-  transform-origin: center center;
+#ascii-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .terminal-footer {
-  background: rgba(16, 12, 22, 0.85);
-  padding: 8px 16px;
+  background: rgba(15, 11, 20, 0.95);
+  padding: 8px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-family: 'Fira Code', monospace;
   font-size: 0.68rem;
-  color: #7e6f80;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: #8f8094;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .status {
   color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ====== Card de Mensagem ====== */
 .card {
-  background: rgba(16, 12, 22, 0.75);
+  background: rgba(15, 11, 20, 0.82);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
-  padding: 42px 38px;
-  box-shadow: 0 25px 55px rgba(0, 0, 0, 0.6), inset 0 0 35px var(--rose-soft);
-  animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  border-radius: 18px;
+  padding: 38px 34px;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), inset 0 0 32px var(--rose-soft);
 }
 
 .badge {
@@ -162,96 +137,60 @@ body {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   font-weight: 600;
-  text-shadow: 0 0 10px var(--gold-glow);
 }
 
 h1 {
   font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(2.3rem, 4.5vw, 3.2rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.1rem);
   font-weight: 600;
   color: var(--rose);
-  line-height: 1.15;
-  text-shadow: 0 0 15px rgba(244, 182, 194, 0.2);
+  line-height: 1.12;
 }
 
 .divider {
-  width: 75px;
+  width: 72px;
   height: 1px;
   background: linear-gradient(90deg, var(--gold), transparent);
-  margin: 22px 0;
+  margin: 20px 0;
 }
 
 .message {
-  font-size: 0.96rem;
-  line-height: 1.8;
+  font-size: 0.95rem;
+  line-height: 1.78;
   color: var(--text-main);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   font-weight: 300;
 }
 
 .signature {
-  margin-top: 32px;
+  margin-top: 26px;
   font-size: 0.88rem;
   color: var(--text-muted);
-  line-height: 1.6;
 }
 
 .signature .name {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 1.9rem;
+  font-size: 1.95rem;
   font-style: italic;
   font-weight: 600;
   color: var(--gold);
   text-shadow: 0 0 12px var(--gold-glow);
 }
 
-/* ====== Responsividade ====== */
-@media (max-width: 880px) {
+@media (max-width: 900px) {
   .container {
     grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .terminal-container {
-    max-width: 440px;
+    gap: 20px;
   }
 
   .ascii-canvas-wrapper {
     height: 380px;
+    min-height: 320px;
   }
 
   .card {
-    padding: 32px 24px;
-    text-align: center;
-  }
-
-  .divider {
-    margin: 18px auto;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  }
-}
-
-@media (max-width: 480px) {
-  body {
-    padding: 12px 10px;
-  }
-
-  .terminal-container {
-    border-radius: 10px;
-  }
-
-  .ascii-canvas-wrapper {
-    height: 320px;
-    padding: 6px;
-  }
-
-  .card {
-    padding: 26px 18px;
-  }
-
-  h1 {
-    font-size: 2rem;
+    padding: 28px 22px;
   }
 }
