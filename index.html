@@ -2,38 +2,56 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Para você, Layla </title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Neve em Canvas (leve e fluida) -->
+  <!-- Canvas de Neve no Fundo -->
   <canvas id="snow-canvas"></canvas>
 
   <main class="container">
-    <!-- Buquê 3D -->
-    <section class="bouquet-section" aria-label="Buquê de flores em 3D">
-      <div class="scene" id="bouquet-scene">
-        <div class="bouquet" id="bouquet"></div>
+    <!-- Seção do Buquê ASCII 3D -->
+    <section class="bouquet-section">
+      <div class="terminal-container">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">bouquet3d.py — Layla_Special_Edition</span>
+        </div>
+        <div class="ascii-canvas-wrapper" id="ascii-wrapper">
+          <pre id="ascii-bouquet"></pre>
+        </div>
+        <div class="terminal-footer">
+          <span class="status">● ROTATING 3D ASCII • Touch / Hover to pause</span>
+          <span class="coords" id="fps-counter">30 FPS</span>
+        </div>
       </div>
-      <p class="hint">Passe o mouse ou toque para pausar</p>
     </section>
 
-    <!-- Mensagem -->
+    <!-- Seção do Card de Mensagem -->
     <section class="card">
-      <span class="badge">Feliz Natal</span>
+      <span class="badge">Feliz Natal </span>
       <h1>Para você, Layla</h1>
       <div class="divider"></div>
+      
       <p class="message">
-        Neste Natal, eu queria te dar algo diferente, que durasse um pouco mais do que o instante de um abraço e que lembrasse você do quanto é especial na minha vida.
+        Eu queria fazer algo legal, nem sei se vou realmente conseguir fazer isso mas vamo ver se o curso de informática ta dando efeito msm
       </p>
       <p class="message">
-        Obrigado por cada conversa, cada risada e por tornar até os dias mais comuns muito mais bonitos. Que o seu Natal seja tão leve, iluminado e cheio de coisas boas quanto a sua presença.
+        Eu fiz (ou tentei) criar este buquê em código, caractere por caractere, deu um trabalhinho mas acredito que o que é feito com o coração nunca vai ser em vão.
       </p>
-      <p class="signature">Com carinho,<br><span>Diogo</span></p>
+      <p class="message">
+        Enfim, eu só queria te agradecer msm por cada conversa, cada risada e por tornar até os dias mais comuns muito mais bonitos. Admiro demais a presença de Jesus em sua vida, você é referência dmsss.
+
+      <div class="signature">
+        Com carinho,<br>
+        <span class="name">Diogo</span>
+      </div>
     </section>
   </main>
 
