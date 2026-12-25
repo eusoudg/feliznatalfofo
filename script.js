@@ -1,272 +1,329 @@
-// =========================================================================
-// 1. MOTOR 3D ASCII - BUQUÊ MATEMÁTICO REAL
-// =========================================================================
-const asciiPre = document.getElementById('ascii-bouquet');
-const wrapper = document.getElementById('ascii-wrapper');
-const fpsCounter = document.getElementById('fps-counter');
+(() => {
+  const wrapper = document.getElementById('ascii-wrapper');
+  const canvas = document.getElementById('ascii-canvas');
+  const fpsEl = document.getElementById('fps-counter');
+  const statusEl = document.getElementById('status-label');
 
-// Estrutura de partículas 3D para formar o buquê
-let particles = [];
+  if (!wrapper || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-// Definição das cores em ANSI/CSS RGB
-const PALETTE = {
-  red: '#ff3355',
-  rose: '#ff6699',
-  pink: '#ff88aa',
-  purple: '#b854ff',
-  yellow: '#ffcc00',
-  orange: '#ff8800',
-  green: '#33cc55',
-  darkGreen: '#228833',
-  lightGreen: '#66ff88',
-  stem: '#3a7d44',
-  ribbon: '#ff2a6d',
-  gold: '#ffd700',
-  white: '#ffffff',
-  bg: '#000000'
-};
+  const RAMP = '.:-=+*#%@';
 
-// Gerador de pontos 3D formando o buquê (Flores, Folhas, Papel, Caule, Laço)
-function generateBouquet3D() {
-  const pts = [];
+  const PALETTE = {
+    red: [255, 58, 86],
+    crimson: [214, 30, 62],
+    rose: [255, 118, 166],
+    pink: [255, 184, 212],
+    gold: [255, 210, 66],
+    amber: [248, 148, 44],
+    violet: [192, 112, 255],
+    leaf: [72, 214, 110],
+    leafDark: [36, 136, 72],
+    stem: [62, 136, 78],
+    wrap: [220, 214, 230],
+    ribbon: [255, 62, 116]
+  };
 
-  // AUX: Adiciona esfera/cúpula de flor
-  function addFlower(cx, cy, cz, radius, colorName, chars, density = 140) {
-    for (let i = 0; i < density; i++) {
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      
-      const r = radius * (0.8 + Math.random() * 0.25);
-      const x = cx + r * Math.sin(phi) * Math.cos(theta);
-      const y = cy + r * Math.sin(phi) * Math.sin(theta) * 0.9;
-      const z = cz + r * Math.cos(phi);
-      
-      const char = chars[Math.floor(Math.random() * chars.length)];
-      pts.push({ x, y, z, char, color: PALETTE[colorName], type: 'flower' });
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rand = mulberry32(20261225);
+  const points = [];
+
+  function addPoint(x, y, z, rgb, weight = 1) {
+    points.push({ x, y, z, rgb, weight });
+  }
+
+  // Flores em camadas densas (formato de buquê cheio como no vídeo)
+  function addFlowerCluster(cx, cy, cz, radius, layers, baseRgb, tipRgb) {
+    for (let l = 0; l < layers; l++) {
+      const lt = l / Math.max(1, layers - 1);
+      const rLayer = radius * (0.35 + lt * 0.72);
+      const count = Math.floor(45 + lt * 95);
+
+      for (let i = 0; i < count; i++) {
+        const theta = (i / count) * Math.PI * 2 + l * 0.55 + (rand() - 0.5) * 0.2;
+        const petalWave = Math.cos(theta * 5) * 0.25 + 0.75;
+        const r = rLayer * petalWave * (0.78 + rand() * 0.28);
+
+        const x = cx + Math.cos(theta) * r;
+        const z = cz + Math.sin(theta) * r;
+        const y = cy - (1 - lt) * radius * 0.55 + Math.sin(theta * 3) * 3.5 * lt + (rand() - 0.5) * 3;
+
+        const mix = Math.min(1, Math.max(0, lt * 0.75 + (rand() - 0.5) * 0.2));
+        const rgb = [
+          Math.round(baseRgb[0] * (1 - mix) + tipRgb[0] * mix),
+          Math.round(baseRgb[1] * (1 - mix) + tipRgb[1] * mix),
+          Math.round(baseRgb[2] * (1 - mix) + tipRgb[2] * mix)
+        ];
+
+        addPoint(x, y, z, rgb, 0.5 + lt * 0.5);
+      }
     }
   }
 
-  // AUX: Adiciona folha plana/curvada
-  function addLeaf(cx, cy, cz, rx, ry, rz, angle, colorName, chars, count = 40) {
+  // Arranjo de flores
+  addFlowerCluster(0, -68, 0, 30, 5, PALETTE.crimson, PALETTE.red);
+  addFlowerCluster(-36, -54, 18, 25, 4, PALETTE.rose, PALETTE.pink);
+  addFlowerCluster(36, -52, 16, 25, 4, PALETTE.crimson, PALETTE.rose);
+  addFlowerCluster(-56, -34, -12, 24, 4, PALETTE.amber, PALETTE.gold);
+  addFlowerCluster(56, -32, -14, 24, 4, PALETTE.violet, PALETTE.pink);
+  addFlowerCluster(0, -34, 34, 20, 4, PALETTE.rose, PALETTE.gold);
+
+  // Folhas largas ao redor
+  const leafDirs = [-2.5, -1.7, -0.9, -0.1, 0.7, 1.5, 2.3];
+  for (const dir of leafDirs) {
+    for (let i = 0; i < 65; i++) {
+      const t = i / 64;
+      const width = Math.sin(t * Math.PI) * 14;
+      const dist = 22 + t * 38;
+      const lx = Math.cos(dir) * dist + (rand() - 0.5) * width;
+      const lz = Math.sin(dir) * dist + (rand() - 0.5) * width;
+      const ly = -24 + t * 36 + (rand() - 0.5) * 5;
+      const rgb = t > 0.5 ? PALETTE.leaf : PALETTE.leafDark;
+      addPoint(lx, ly, lz, rgb, 0.55 + t * 0.4);
+    }
+  }
+
+  // Cone / papel do buquê
+  for (let y = -16; y <= 62; y += 2.2) {
+    const u = (y + 16) / 78;
+    const radius = 66 * (1 - u * 0.72);
+    const count = Math.max(24, Math.floor(radius * 1.9));
     for (let i = 0; i < count; i++) {
-      const t = Math.random() * Math.PI;
-      const w = (Math.random() - 0.5) * 2;
-      const lx = Math.sin(t) * rx * w;
-      const ly = (1 - Math.cos(t)) * ry * 0.5;
-      const lz = (Math.random() - 0.5) * rz;
-
-      // rotação básica da folha
-      const cosA = Math.cos(angle);
-      const sinA = Math.sin(angle);
-      const rx_rot = lx * cosA - ly * sinA;
-      const ry_rot = lx * sinA + ly * cosA;
-
-      pts.push({
-        x: cx + rx_rot,
-        y: cy + ry_rot,
-        z: cz + lz,
-        char: chars[Math.floor(Math.random() * chars.length)],
-        color: PALETTE[colorName],
-        type: 'leaf'
-      });
+      const theta = (i / count) * Math.PI * 2 + u * 0.35;
+      const x = Math.cos(theta) * radius;
+      const z = Math.sin(theta) * radius;
+      const shade = 0.42 + 0.38 * Math.cos(theta);
+      addPoint(
+        x,
+        y,
+        z,
+        [
+          Math.round(PALETTE.wrap[0] * shade),
+          Math.round(PALETTE.wrap[1] * shade),
+          Math.round(PALETTE.wrap[2] * shade)
+        ],
+        0.45
+      );
     }
   }
 
-  // 1. FLORES PRINCIPAIS (Topo do buquê, em arco)
-  // Flor Central Vermelha (Rosa principal)
-  addFlower(0, -65, 0, 30, 'red', ['@', '#', '8', 'M', '%', 'W'], 260);
-  addFlower(0, -78, 5, 20, 'rose', ['*', '%', '#', '@'], 120);
-
-  // Flor Superior Esquerda (Tulipa/Rosa Rosa)
-  addFlower(-32, -58, 22, 22, 'rose', ['#', '*', '%', '@', 'O'], 180);
-  // Flor Superior Direita (Tulipa/Rosa Vermelha)
-  addFlower(34, -56, 20, 22, 'red', ['@', '#', 'W', '%', '*'], 180);
-
-  // Flor Amarela (Girassol / Crisântemo Esquerda)
-  addFlower(-55, -40, -10, 24, 'yellow', ['*', 'O', '#', '8', 'w'], 190);
-  // Flor Lilás/Roxa (Direita)
-  addFlower(56, -38, -12, 23, 'purple', ['%', 'W', '#', 'M', '*'], 190);
-
-  // Mini-flores adicionais para preenchimento
-  addFlower(-22, -35, 30, 16, 'pink', ['*', '@', '#'], 90);
-  addFlower(24, -34, 32, 16, 'orange', ['*', '#', 'O'], 90);
-  addFlower(0, -32, 40, 14, 'yellow', ['+', '*', 'x'], 60);
-
-  // 2. FOLHAS VERDES (Dispersas ao redor e abaixo das flores)
-  addLeaf(-58, -15, 15, 22, 26, 12, -0.4, 'green', ['w', 'v', 'm', ';', '#'], 85);
-  addLeaf(58, -15, 15, 22, 26, 12, 0.4, 'green', ['w', 'v', 'm', ';', '#'], 85);
-  addLeaf(-35, -20, 35, 18, 20, 10, -0.2, 'lightGreen', ['m', 'v', ';', 's'], 65);
-  addLeaf(35, -20, 35, 18, 20, 10, 0.2, 'lightGreen', ['m', 'v', ';', 's'], 65);
-  addLeaf(-15, -15, 45, 14, 18, 8, 0.1, 'darkGreen', ['v', ';', 'w'], 50);
-  addLeaf(15, -15, 45, 14, 18, 8, -0.1, 'darkGreen', ['v', ';', 'w'], 50);
-
-  // 3. ENVOLTÓRIO / PAPEL DO BUQUÊ (Formato cônico que segura as flores)
-  // Formato de cone aberto embaixo e que envolve o meio
-  for (let y = -25; y < 65; y += 3) {
-    const factor = (y - (-25)) / (65 - (-25)); // 0 a 1
-    const radius = 62 * (1.0 - factor * 0.65); // mais largo em cima, mais estreito embaixo
-    const count = Math.floor(radius * 1.5);
-    
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius;
-      
-      // Abre a frente para vermos os caules e flores, ou cria padrão rendado
-      let char = '.';
-      if (y > 15) char = ':';
-      if (y > 35) char = ';';
-      if (i % 3 === 0) char = '/';
-      if (i % 3 === 1) char = '\\';
-      if (i % 3 === 2) char = '|';
-
-      pts.push({
-        x, y, z,
-        char,
-        color: PALETTE.white,
-        type: 'wrap',
-        opacity: 0.5
-      });
+  // Caules
+  for (let y = 26; y <= 130; y += 3) {
+    const u = (y - 26) / 104;
+    const r = 13 * (1 - u * 0.52);
+    for (let i = 0; i < 14; i++) {
+      const theta = (i / 14) * Math.PI * 2;
+      addPoint(
+        Math.cos(theta) * r * rand(),
+        y,
+        Math.sin(theta) * r * rand(),
+        PALETTE.stem,
+        0.6
+      );
     }
   }
 
-  // 4. CAULES (Feixes verticais descendo)
-  for (let y = 30; y < 140; y += 4) {
-    const spread = Math.max(4, 14 - (y - 30) * 0.08);
-    const count = 12;
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const r = Math.random() * spread;
-      const x = Math.cos(angle) * r;
-      const z = Math.sin(angle) * r;
-      
-      pts.push({
-        x, y, z,
-        char: '|',
-        color: PALETTE.stem,
-        type: 'stem'
-      });
+  // Laço + fitas
+  for (let i = 0; i < 220; i++) {
+    const t = (i / 220) * Math.PI * 2;
+    const wing = Math.sin(t * 2) * 26;
+    addPoint(
+      Math.cos(t) * 14 + wing,
+      58 + Math.sin(t) * 10,
+      14 + Math.cos(t * 2) * 6,
+      PALETTE.ribbon,
+      0.95
+    );
+  }
+  for (let i = 0; i < 65; i++) {
+    const t = i / 64;
+    addPoint(-10 - t * 16, 66 + t * 48, 15, PALETTE.ribbon, 0.85);
+    addPoint(10 + t * 16, 66 + t * 48, 15, PALETTE.ribbon, 0.85);
+  }
+
+  let cssW = 360;
+  let cssH = 380;
+  let dpr = 1;
+
+  function resize() {
+    const rect = wrapper.getBoundingClientRect();
+    cssW = Math.max(260, Math.floor(rect.width || 360));
+    cssH = Math.max(280, Math.floor(rect.height || 380));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  let angleY = 0;
+  let paused = false;
+  let hovering = false;
+
+  function updateStatus() {
+    statusEl.textContent = paused
+      ? '❚❚ PAUSED • Touch / Hover to resume'
+      : '● ROTATING 3D ASCII • Touch / Hover to pause';
+  }
+
+  wrapper.addEventListener('pointerenter', () => { hovering = true; });
+  wrapper.addEventListener('pointerleave', () => { hovering = false; });
+  wrapper.addEventListener('click', () => {
+    paused = !paused;
+    updateStatus();
+  });
+
+  let lastFpsTime = performance.now();
+  let frameCount = 0;
+
+  function draw(now) {
+    try {
+      if (!paused && !hovering) {
+        angleY += 0.018;
+      } else if (hovering && !paused) {
+        angleY += 0.002;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#050408';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const tiltX = 0.14;
+      const cosX = Math.cos(tiltX);
+      const sinX = Math.sin(tiltX);
+
+      const fontSize = cssW < 420 ? 7.5 : cssW < 640 ? 8.5 : 9.5;
+      const colStep = fontSize * 0.62;
+      const rowStep = fontSize * 1.02;
+      const cols = Math.max(24, Math.floor(cssW / colStep));
+      const rows = Math.max(24, Math.floor(cssH / rowStep));
+
+      const zBuffer = new Float32Array(cols * rows);
+      zBuffer.fill(-1e9);
+      const charBuffer = new Uint8Array(cols * rows);
+      const colorBuffer = new Uint32Array(cols * rows);
+
+      const scale = Math.min(cols / 150, rows / 220);
+      const camDist = 270;
+
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        const persp = camDist / (camDist + z2);
+        const sx = Math.floor(cols * 0.5 + x1 * scale * persp);
+        const sy = Math.floor(rows * 0.52 + y2 * scale * persp);
+
+        if (sx < 0 || sx >= cols || sy < 0 || sy >= rows) continue;
+        const idx = sy * cols + sx;
+        if (z2 <= zBuffer[idx]) continue;
+        zBuffer[idx] = z2;
+
+        const depthLight = Math.min(1.3, Math.max(0.45, (camDist - z2) / camDist));
+        const intensity = Math.min(1, p.weight * depthLight);
+        const rampIdx = Math.min(RAMP.length - 1, Math.floor(intensity * RAMP.length));
+        charBuffer[idx] = RAMP.charCodeAt(rampIdx);
+
+        const r = Math.min(255, Math.round(p.rgb[0] * depthLight));
+        const g = Math.min(255, Math.round(p.rgb[1] * depthLight));
+        const b = Math.min(255, Math.round(p.rgb[2] * depthLight));
+        colorBuffer[idx] = (r << 16) | (g << 8) | b;
+      }
+
+      ctx.font = `500 ${fontSize}px "Fira Code", monospace`;
+      ctx.textBaseline = 'top';
+
+      let lastColor = -1;
+      for (let r = 0; r < rows; r++) {
+        const y = r * rowStep;
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const code = charBuffer[idx];
+          if (!code) continue;
+
+          const col = colorBuffer[idx];
+          if (col !== lastColor) {
+            ctx.fillStyle = `rgb(${(col >> 16) & 255},${(col >> 8) & 255},${col & 255})`;
+            lastColor = col;
+          }
+          ctx.fillText(String.fromCharCode(code), c * colStep, y);
+        }
+      }
+
+      frameCount++;
+      if (now - lastFpsTime >= 1000) {
+        const tag = paused ? 'PAUSED' : hovering ? 'SLOW' : 'ROTATING';
+        fpsEl.textContent = `${frameCount} FPS • ${tag}`;
+        frameCount = 0;
+        lastFpsTime = now;
+      }
+    } catch (err) {
+      fpsEl.textContent = 'ERR';
+      ctx.fillStyle = '#f4b6c2';
+      ctx.font = '14px monospace';
+      ctx.fillText('Erro ao renderizar 3D: ' + err.message, 16, 24);
     }
+
+    requestAnimationFrame(draw);
   }
 
-  // 5. LAÇO DE FITA (No meio do feixe)
-  const ribbonY = 62;
-  const ribbonChars = ['#', '@', 'X', '=', '%'];
-  // Nó central
-  for (let i = 0; i < 40; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const r = 12 + Math.random() * 5;
-    pts.push({
-      x: Math.cos(theta) * r,
-      y: ribbonY + (Math.random() - 0.5) * 8,
-      z: Math.sin(theta) * r + 10,
-      char: 'X',
-      color: PALETTE.ribbon,
-      type: 'ribbon'
-    });
+  requestAnimationFrame(draw);
+
+  // Neve leve no fundo
+  const snowCanvas = document.getElementById('snow-canvas');
+  const sctx = snowCanvas && snowCanvas.getContext('2d');
+  let sw = 0;
+  let sh = 0;
+  const flakes = Array.from({ length: 45 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.8 + 0.7,
+    vy: Math.random() * 0.0018 + 0.0008,
+    vx: (Math.random() - 0.5) * 0.0008,
+    a: Math.random() * 0.45 + 0.15
+  }));
+
+  function resizeSnow() {
+    if (!snowCanvas) return;
+    sw = snowCanvas.width = window.innerWidth;
+    sh = snowCanvas.height = window.innerHeight;
   }
-  // Laços laterais (orelhas)
-  for (let side = -1; side <= 1; side += 2) {
-    for (let i = 0; i < 70; i++) {
-      const t = (i / 70) * Math.PI * 2;
-      const rx = side * (18 + Math.sin(t) * 16);
-      const ry = ribbonY + Math.cos(t) * 12;
-      const rz = Math.sin(t) * 6 + 12;
-      pts.push({
-        x: rx, y: ry, z: rz,
-        char: ribbonChars[i % ribbonChars.length],
-        color: PALETTE.ribbon,
-        type: 'ribbon'
-      });
+  window.addEventListener('resize', resizeSnow);
+  resizeSnow();
+
+  function tickSnow() {
+    if (!sctx) return;
+    sctx.clearRect(0, 0, sw, sh);
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += f.vx;
+      if (f.y > 1) { f.y = -0.02; f.x = Math.random(); }
+      if (f.x < 0) f.x = 1;
+      if (f.x > 1) f.x = 0;
+
+      sctx.beginPath();
+      sctx.arc(f.x * sw, f.y * sh, f.r, 0, Math.PI * 2);
+      sctx.fillStyle = `rgba(255, 245, 248, ${f.a})`;
+      sctx.fill();
     }
+    requestAnimationFrame(tickSnow);
   }
-  // Pontas caídas da fita
-  for (let i = 0; i < 45; i++) {
-    const t = i / 45;
-    const side = i % 2 === 0 ? -1 : 1;
-    pts.push({
-      x: side * (8 + t * 15) + (Math.random() - 0.5) * 4,
-      y: ribbonY + 8 + t * 42,
-      z: 14 + (Math.random() - 0.5) * 4,
-      char: 's',
-      color: PALETTE.ribbon,
-      type: 'ribbon'
-    });
-  }
-
-  return pts;
-}
-
-particles = generateBouquet3D();
-
-// Configurações de exibição do ASCII adaptativo
-let cols = 68;
-let rows = 46;
-let charWidth = 6.2;
-let charHeight = 11.2;
-
-function adjustGridResolution() {
-  const w = wrapper.clientWidth;
-  if (w < 360) {
-    cols = 48;
-    rows = 38;
-    asciiPre.style.fontSize = '7px';
-    charWidth = 4.4;
-    charHeight = 7.6;
-  } else if (w < 440) {
-    cols = 56;
-    rows = 42;
-    asciiPre.style.fontSize = '8.5px';
-    charWidth = 5.2;
-    charHeight = 9.0;
-  } else {
-    cols = 68;
-    rows = 46;
-    asciiPre.style.fontSize = '10px';
-    charWidth = 6.0;
-    charHeight = 10.5;
-  }
-}
-
-window.addEventListener('resize', adjustGridResolution);
-adjustGridResolution();
-
-let angleY = 0;
-let targetSpeed = 0.022;
-let currentSpeed = 0.022;
-let isPaused = false;
-
-// Pausa no Hover/Toque
-wrapper.addEventListener('mouseenter', () => targetSpeed = 0.002);
-wrapper.addEventListener('mouseleave', () => targetSpeed = 0.022);
-wrapper.addEventListener('touchstart', () => {
-  isPaused = !isPaused;
-  targetSpeed = isPaused ? 0.001 : 0.022;
-});
-
-let lastTime = performance.now();
-let frames = 0;
-
-// Loop de renderização 3D -> ASCII
-function render3D() {
-  currentSpeed += (targetSpeed - currentSpeed) * 0.1;
-  angleY += currentSpeed;
-
-  const cosY = Math.cos(angleY);
-  const sinY = Math.sin(angleY);
-
-  // Buffer de grade ASCII
-  const gridChar = Array.from({ length: rows }, () => Array(cols).fill(' '));
-  const gridColor = Array.from({ length: rows }, () => Array(cols).fill(''));
-  const zBuffer = Array.from({ length: rows }, () => Array(cols).fill(-Infinity));
-
-  const scaleX = cols / 150;
-  const scaleY = rows / 260;
-
-  const centerX = cols / 2;
-  const centerY = rows / 2 + 1;
-
-  for (let p of particles) {
-    // Rotação em torno do eixo Y (
+  requestAnimationFrame(tickSnow);
+})();
