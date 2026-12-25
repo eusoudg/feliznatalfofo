@@ -75,18 +75,31 @@
     </section>
   </main>
 
-  <script>
+ <script>
     (function () {
       const btn = document.getElementById('btn-toggle-message');
       const card = document.getElementById('message-card');
       if (!btn || !card) return;
 
+      function setOpen(open) {
+        card.hidden = !open;
+        card.setAttribute('aria-hidden', String(!open));
+        card.style.setProperty('display', open ? 'block' : 'none', 'important');
+        card.style.setProperty('opacity', open ? '1' : '0', 'important');
+        card.style.setProperty('visibility', open ? 'visible' : 'hidden', 'important');
+        card.style.setProperty('transform', 'none', 'important');
+        card.style.setProperty('animation', 'none', 'important');
+
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Esconder mensagem' : 'Mostrar mensagem';
+      }
+
+      // Garante estado inicial fechado
+      setOpen(false);
+
       btn.addEventListener('click', function () {
-        const isOpen = card.style.display === 'block';
-        card.style.display = isOpen ? 'none' : 'block';
-        card.setAttribute('aria-hidden', String(isOpen));
-        btn.setAttribute('aria-expanded', String(!isOpen));
-        btn.textContent = isOpen ? 'Mostrar mensagem' : 'Esconder mensagem';
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
 
         if (!isOpen) {
           requestAnimationFrame(function () {
@@ -96,6 +109,5 @@
       });
     })();
   </script>
-  <script src="script.js?v=11"></script>
 </body>
 </html>
