@@ -18,14 +18,15 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at 25% 15%, var(--bg-radial) 0%, var(--bg-dark) 75%);
+  background: radial-gradient(circle at 50% 15%, var(--bg-radial) 0%, var(--bg-dark) 75%);
   color: var(--text-main);
   font-family: 'Montserrat', sans-serif;
   overflow-x: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px 12px;
+  padding: 24px 14px 40px;
 }
 
 #snow-canvas {
@@ -41,11 +42,19 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1160px;
-  display: grid;
-  grid-template-columns: 1.18fr 0.82fr;
-  gap: 24px;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 18px;
+}
+
+.bouquet-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 
 .terminal-container {
@@ -89,6 +98,7 @@ body {
 .controls-bar {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
   padding: 8px 12px;
   background: rgba(14, 10, 20, 0.92);
@@ -115,8 +125,8 @@ body {
 .ascii-canvas-wrapper {
   position: relative;
   width: 100%;
-  height: min(68vh, 580px);
-  min-height: 350px;
+  height: min(62vh, 520px);
+  min-height: 330px;
   background: #060409;
   cursor: pointer;
   touch-action: manipulation;
@@ -148,13 +158,52 @@ body {
   text-overflow: ellipsis;
 }
 
+.message-toggle-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.reveal-btn {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(15, 11, 20, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 999px;
+  padding: 11px 26px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.reveal-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--gold);
+}
+
 .card {
-  background: rgba(15, 11, 20, 0.84);
+  width: 100%;
+  text-align: center;
+  background: rgba(15, 11, 20, 0.88);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-color);
   border-radius: 18px;
-  padding: 36px 32px;
+  padding: 34px 30px;
   box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), inset 0 0 32px var(--rose-soft);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.card.is-hidden {
+  display: none;
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 .badge {
@@ -163,7 +212,7 @@ body {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-weight: 600;
 }
 
@@ -176,47 +225,49 @@ h1 {
 }
 
 .divider {
-  width: 72px;
+  width: 84px;
   height: 1px;
-  background: linear-gradient(90deg, var(--gold), transparent);
-  margin: 20px 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 18px auto 22px;
 }
 
 .message {
-  font-size: 0.95rem;
-  line-height: 1.78;
+  font-size: 0.96rem;
+  line-height: 1.82;
   color: var(--text-main);
   margin-bottom: 16px;
   font-weight: 300;
+  max-width: 60ch;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .signature {
-  margin-top: 26px;
-  font-size: 0.88rem;
+  margin-top: 24px;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
 .signature .name {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 1.95rem;
+  font-size: 2rem;
   font-style: italic;
   font-weight: 600;
   color: var(--gold);
   text-shadow: 0 0 12px var(--gold-glow);
 }
 
-@media (max-width: 920px) {
-  .container {
-    grid-template-columns: 1fr;
-    gap: 18px;
+@media (max-width: 640px) {
+  body {
+    padding: 14px 10px 30px;
   }
 
   .ascii-canvas-wrapper {
-    height: 410px;
-    min-height: 330px;
+    height: 390px;
+    min-height: 320px;
   }
 
   .card {
-    padding: 26px 20px;
+    padding: 26px 18px;
   }
 }
