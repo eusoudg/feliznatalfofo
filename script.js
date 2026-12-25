@@ -870,4 +870,22 @@
     requestAnimationFrame(tickSnow);
   };
   requestAnimationFrame(tickSnow);
+  const btnToggleMsg = document.getElementById('btn-toggle-message');
+  const messageCard = document.getElementById('message-card');
+
+  if (btnToggleMsg && messageCard) {
+    btnToggleMsg.addEventListener('click', () => {
+      const willShow = messageCard.classList.contains('is-hidden');
+      messageCard.classList.toggle('is-hidden', !willShow);
+      messageCard.setAttribute('aria-hidden', String(!willShow));
+      btnToggleMsg.setAttribute('aria-expanded', String(willShow));
+      btnToggleMsg.textContent = willShow ? 'Esconder mensagem' : 'Mostrar mensagem';
+
+      if (willShow) {
+        requestAnimationFrame(() => {
+          messageCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    });
+  }
 })();
